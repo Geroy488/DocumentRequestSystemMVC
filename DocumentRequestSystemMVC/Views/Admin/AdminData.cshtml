@@ -1,0 +1,584 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Admin Dashboard</title>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+
+    <style>
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+        }
+
+        body{
+            font-family:'Segoe UI',sans-serif;
+            background-image:url('@Url.Content("~/Images/main-bg.jpg")');
+            background-size:cover;
+            background-position:center;
+            background-repeat:no-repeat;
+            background-attachment:fixed;
+            min-height:100vh;
+        }
+
+        /* NAVBAR */
+
+        .navbar{
+           background-color:#00593C;
+           padding:12px 24px;
+           display:flex;
+           justify-content:space-between;
+           align-items:center;
+           position:sticky;
+           top:0;
+           z-index: 1000;
+       }
+
+        .navbar-left{
+            display:flex;
+            align-items:center;
+            padding-left:50px;
+        }
+
+        .navbar-brand{
+            color:#fff;
+            font-size:0.9rem;
+            font-weight:600;
+            text-decoration:none;
+        }
+
+        .navbar-brand:hover{
+            color:#e9ecef;
+            transform:translateY(-1px);
+        }
+
+        .school-logo{
+            height:35px;
+            position:absolute;
+            left:20px;
+            top:50%;
+            transform:translateY(-50%);
+        }
+
+        .school-logo-img {
+            height: 45px;
+            width: auto;
+            border-radius: 2px;
+            display: block;
+        }
+
+        /* BUTTONS */
+
+        .btn-nav{
+            font-size:0.8rem;
+            padding:6px 14px;
+            border-radius:6px;
+            text-decoration:none;
+            cursor:pointer;
+            border:none;
+        }
+
+        .btn-logout{
+            background-color:white;
+            color:black;
+            border:1px solid #495057;
+        }
+
+        .btn-logout:hover{
+            transform:scale(1.05);
+        }
+
+        .btn-update{
+            background-color:#00754E;
+            color:#fff;
+            border:none;
+            padding:5px 12px;
+            font-size:0.775rem;
+            border-radius:6px;
+            cursor:pointer;
+        }
+
+        .btn-update:hover{
+            background-color:#00A36D;
+        }
+
+        .action-cell{
+            position:relative;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .tooltip-wrapper{
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-wrapper .tooltip-text{
+            visibility: hidden;
+            width: 60px;
+            background-color: #EBEEF2;
+            color: #004730;
+            text-align: center;
+            padding: 4px 6px;
+            border-radius: 4px;
+            border: 1px solid #00754E;
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .tooltip-wrapper:hover .tooltip-text{
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .btn-confirm{
+            background: #00593C;
+            color:#fff;
+            border:none;
+            padding:9px 20px;
+            font-size:0.825rem;
+            border-radius:6px;
+            cursor:pointer;
+        }
+
+        .btn-confirm:hover{
+            transform: scale(1.01);
+        }
+
+        .btn-confirm:disabled{
+            background:#6c757d;
+        }
+
+        .btn-cancel{
+            background:#f8f9fa;
+            border:1px solid #dee2e6;
+            padding:9px 20px;
+            font-size:0.825rem;
+            border-radius:6px;
+            cursor:pointer;
+        }
+
+        .btn-cancel:hover{
+            background:#EBEEF2;
+        }
+
+        /* LAYOUT */
+
+        .container{
+            max-width:1100px;
+            margin:32px auto;
+            padding:0 20px;
+        }
+
+        .section-title{
+            font-size:0.9rem;
+            font-weight:700;
+            margin-bottom:16px;
+        }
+
+        /* TABLE */
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            background:#fff;
+            border-radius:10px;
+            overflow:hidden;
+            border:1px solid #dee2e6;
+        }
+
+        thead{
+            background:#00754E;
+            color:#fff;
+        }
+
+        thead th{
+            padding:10px 14px;
+            font-size:0.775rem;
+        }
+
+        tbody td{
+            padding:10px 14px;
+            border-bottom:1px solid #f1f3f5;
+            font-size:0.8rem;
+        }
+
+        tbody tr:hover{
+            background:#f8f9fa;
+        }
+
+        /* BADGES */
+
+        .badge-pending{background:#fff3cd;color:#856404;padding:3px 8px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+        .badge-processing{background:#cff4fc;color:#055160;padding:3px 8px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+        .badge-ready{background-color:#d1e7dd;color:#0a3622;padding:3px 8px;border-radius:20px;font-size:0.72rem;font-weight:600;display:inline-block;}
+        .badge-claimed{background:#5CFFC9;color:#41464b;padding:3px 8px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+        .badge-rejected{background:#f8d7da;color:#842029;padding:3px 8px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+
+        #statusFilter{
+            font-size:0.75rem;
+            border-radius:6px;
+        }
+
+        /* MODAL */
+
+        .modal-title{
+            margin-left: 10px;
+            font-size:0.9rem;
+            font-weight:700;
+        }
+
+        .form-label{
+            font-size:0.775rem;
+            font-weight:600;
+            margin-bottom:3px;
+        }
+
+        .form-control,.form-select{
+            font-size:0.825rem;
+            border-radius:6px;
+            border:1px solid #ced4da;
+            padding:8px 10px;
+            width:100%;
+        }
+
+        .mb-3{margin-bottom:12px;}
+
+        /* Field error styles */
+        .field-error-msg{
+            font-size:0.72rem;
+            color:#dc3545;
+            margin-top:4px;
+            display:none;
+        }
+    </style>
+</head>
+
+<body>
+
+    @model DocumentRequestSystemMVC.Models.RequestHolder
+
+    <script src="~/Scripts/jquery-3.7.1.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.js"></script>
+
+    <!-- Toast Container (Top Center) -->
+    <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index:9999;">
+        <div id="notifToast" role="alert" aria-live="assertive" aria-atomic="true" class="toast"
+             style="min-width:260px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <div class="d-flex align-items-center p-2">
+                <div class="toast-body fw-600" style="font-size:0.825rem; padding: 4px 8px;"></div>
+                <button type="button" class="btn-close ms-auto me-2" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <img src="@Url.Content("~/Images/logo.png")" class="school-logo">
+            <a href="@Url.Action("Dashboard","Admin")"
+               class="navbar-brand"
+               style="margin-left:16px;font-weight:400;color:#adb5bd;font-size:0.85rem;">
+                Document Request System
+            </a>
+            <a href="@Url.Action("AdminData","Admin")" class="navbar-brand active">
+                Requests
+            </a>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#adb5bd; font-size:0.8rem;">Administrator</span>
+            <a href="@Url.Action("Logout","Account")" class="btn-nav btn-logout">Logout</a>
+        </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="container">
+        <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <p class="section-title" style="margin:0;">All Document Requests</p>
+            <select id="statusFilter" class="form-select" style="max-width:200px;">
+                <option value="All">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Ready for Pickup">Ready for Pickup</option>
+                <option value="Claimed">Claimed</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Student</th>
+                    <th>Document</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                    <th>Date Requested</th>
+                    <th>Release Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.requestHolder != null && Model.requestHolder.Any())
+                {
+                    foreach (var item in Model.requestHolder)
+                    {
+                        <tr>
+                            <td>@item.request_id</td>
+                            <td>@item.student_name</td>
+                            <td>@item.doc_name</td>
+                            <td>@item.purpose</td>
+                            <td>
+                                @if (item.status == "Pending")
+                                {<span class="badge-pending">Pending</span>}
+                                else if (item.status == "Processing")
+                                {<span class="badge-processing">Processing</span>}
+                                else if (item.status == "Ready")
+                                {<span class="badge-ready">Ready for Pickup</span>}
+                                else if (item.status == "Claimed")
+                                {<span class="badge-claimed">Claimed</span>}
+                                else
+                                {<span class="badge-rejected">Rejected</span>}
+                            </td>
+                            <td>@item.requested_at</td>
+                            <td>@item.release_date</td>
+                            <td class="action-cell">
+                                @if (item.status == "Pending")
+                                {
+                                    <span style="position:absolute;top:50%;left:6px;transform:translateY(-50%); width:7px;height:7px;background:#dc3545;border-radius:50%;"></span>
+                                }
+                                <div class="tooltip-wrapper">
+                                    <button class="btn-update update-btn"
+                                            data-request-id="@item.request_id"
+                                            data-status="@item.status"
+                                            data-release="@(string.IsNullOrEmpty(item.release_date) ? "" : DateTime.Parse(item.release_date).ToString("yyyy-MM-dd"))"
+                                            data-notes="@item.admin_notes"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#updateModal">
+                                        ✏️
+                                    </button>
+                                    <span class="tooltip-text">UPDATE</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                <tr class="no-data-row" style="display:none;">
+                    <td colspan="8" style="text-align:center;color:#adb5bd;padding:32px;">
+                        📭 No document requests to display.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- UPDATE MODAL -->
+    <div class="modal fade" id="updateModal">
+        <div class="modal-dialog">
+            <div class="modal-content p-3">
+                <div class="modal-header border-0 pb-0">
+                    <img src="@Url.Content("~/Images/logo.png")" alt="School Logo" class="school-logo-img">
+                    <h5 class="modal-title">ＵＰＤＡＴＥ　ＲＥＱＵＥＳＴＳ　ＳＴＡＴＵＳ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="requestIdInput">
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="statusInput">
+                            <option value="Pending">Pending</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Ready">Ready for Pickup</option>
+                            <option value="Claimed">Claimed</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Release Date</label>
+                        <input type="date" class="form-control" id="releaseDateInput">
+                        <div class="field-error-msg" id="releaseDateError">Please select a release date.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Admin Notes</label>
+                        <input type="text" class="form-control" id="adminNotesInput" placeholder="e.g. Please bring valid ID">
+                        <div class="field-error-msg" id="adminNotesError">Please enter a note for the student.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn-confirm" id="confirmUpdate">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        function showToast(message, isSuccess) {
+            var toast = document.getElementById('notifToast');
+            toast.classList.remove('bg-success', 'bg-danger', 'bg-dark', 'text-white', 'text-dark');
+            if (isSuccess) {
+                toast.style.backgroundColor = '#f8f9fa';
+                toast.style.border = '1px solid #dee2e6';
+                toast.style.color = '#212529';
+            } else {
+                toast.style.backgroundColor = '#fff5f5';
+                toast.style.border = '1px solid #f5c2c7';
+                toast.style.color = '#842029';
+            }
+            toast.querySelector('.toast-body').textContent = message;
+            var t = new bootstrap.Toast(toast, { delay: 3000 });
+            t.show();
+        }
+
+        function clearUpdateErrors() {
+            $('#releaseDateInput').css({ 'border-color': '#ced4da', 'box-shadow': 'none', 'background-color': '' });
+            $('#adminNotesInput').css({ 'border-color': '#ced4da', 'box-shadow': 'none', 'background-color': '' });
+            $('#releaseDateError').hide();
+            $('#adminNotesError').hide();
+        }
+
+        function setFieldError(inputId, errorId) {
+            $(inputId).css({
+                'border-color': '#dc3545',
+                'box-shadow': '0 0 0 2px rgba(220,53,69,0.12)',
+                'background-color': '#fffafa'
+            });
+            $(errorId).show();
+        }
+
+        function clearFieldError(inputId, errorId) {
+            $(inputId).css({ 'border-color': '#ced4da', 'box-shadow': 'none', 'background-color': '' });
+            $(errorId).hide();
+        }
+
+        $(document).ready(function () {
+
+            // Open update modal and populate fields
+            $('.update-btn').on('click', function () {
+                clearUpdateErrors();
+                $('#requestIdInput').val($(this).data('request-id'));
+                $('#statusInput').val($(this).data('status'));
+                $('#releaseDateInput').val($(this).data('release'));
+                $('#adminNotesInput').val($(this).data('notes'));
+            });
+
+            // Reset errors on modal close
+            $('#updateModal').on('hidden.bs.modal', function () {
+                clearUpdateErrors();
+            });
+
+            // Trigger update on Enter key
+            $('#updateModal').on('keydown', function (e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    $('#confirmUpdate').trigger('click');
+                }
+            });
+
+            // Clear errors on input
+            $('#releaseDateInput').on('change', function () {
+                if ($(this).val() !== '') clearFieldError('#releaseDateInput', '#releaseDateError');
+            });
+
+            $('#adminNotesInput').on('input', function () {
+                if ($(this).val().trim() !== '') clearFieldError('#adminNotesInput', '#adminNotesError');
+            });
+
+            // Confirm update
+            $('#confirmUpdate').on('click', function () {
+
+                var request_id  = $('#requestIdInput').val();
+                var status      = $('#statusInput').val();
+                var release_date = $('#releaseDateInput').val();
+                var admin_notes = $('#adminNotesInput').val().trim();
+
+                // Validate only when status requires it
+                var hasError = false;
+                clearUpdateErrors();
+
+                // Block update if status is still Pending
+                if (status === 'Pending') {
+                    showToast('Please change the status before updating.', false);
+                    return;
+                }
+
+                // Only validate release date and notes if status is NOT Rejected
+                if (status !== 'Rejected') {
+                    if (release_date === '') {
+                        setFieldError('#releaseDateInput', '#releaseDateError');
+                        hasError = true;
+                    }
+                    if (admin_notes === '') {
+                        setFieldError('#adminNotesInput', '#adminNotesError');
+                        hasError = true;
+                    }
+                    if (hasError) return;
+                }
+
+                var button = $(this);
+                button.prop('disabled', true);
+                button.text('Updating...');
+
+                $.ajax({
+                    url: '@Url.Action("UpdateRequest","Admin")',
+                    type: 'POST',
+                    data: { request_id, status, release_date, admin_notes },
+                    success: function () {
+                        showToast('Successfully updated!', true);
+                        setTimeout(function () {
+                            const modal = bootstrap.Modal.getInstance(document.getElementById('updateModal'));
+                            if (modal) modal.hide();
+                            location.reload();
+                        }, 1200);
+                    },
+                    error: function () {
+                        showToast('Update failed.', false);
+                        button.prop('disabled', false);
+                        button.text('Update');
+                    }
+                });
+            });
+
+            // Filter table by status
+            $('#statusFilter').on('change', function () {
+                var selectedStatus = $(this).val();
+                var anyVisible = false;
+
+                $('table tbody tr').not('.no-data-row').each(function () {
+                    var rowStatus = $(this).find('td:nth-child(5)').text().trim();
+                    rowStatus = rowStatus.replace(/\s+/g, ' ');
+
+                    if (selectedStatus === "All" || rowStatus === selectedStatus) {
+                        $(this).show();
+                        anyVisible = true;
+                    } else {
+                        $(this).hide();
+                    }
+                });
+
+                if (anyVisible) {
+                    $('.no-data-row').hide();
+                } else {
+                    $('.no-data-row').show();
+                }
+            });
+
+        });
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,678 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Student Dashboard</title>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-image: url('@Url.Content("~/Images/main-bg.jpg")');
+            margin: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* ── Navbar ── */
+        .navbar{
+           background-color:#00593C;
+           padding:12px 24px;
+           display:flex;
+           justify-content:space-between;
+           align-items:center;
+           position:sticky;
+           top:0;
+           z-index: 1000;
+       }
+
+       .navbar-left {
+            display: flex;
+            align-items: center;
+            padding-left: 50px;
+       }
+
+        .navbar-brand {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .navbar-brand:hover {
+           color: #e9ecef;
+           transform: translateY(-1px);
+       }
+
+        .school-logo {
+            height: 35px;
+            width: auto;
+            border-radius: 1px;
+            object-fit: contain;
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .navbar-welcome {
+            color: #adb5bd;
+            font-size: 0.8rem;
+            margin-left: 16px;
+        }
+
+        .btn-nav {
+            font-size: 0.8rem;
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-new {
+            background-color: #E6FFF7;
+            color: #212529;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+            .btn-new:hover {
+                transform: scale(1.01);
+            }
+
+        .btn-logout {
+            background-color: #E6FFF7;
+            color: black;
+            border: 1px solid #495057;
+        }
+
+            .btn-logout:hover {
+                transform: scale(1.01);
+            }
+
+        /* ── Notification Bell ── */
+        .btn-notif {
+             background-color: transparent;
+             color: #fff;
+             border: 1px solid #495057;
+             position: relative;
+         font-size: 0.85rem;
+             padding: 4px 10px;
+             border-radius: 6px;
+             cursor: pointer;
+             margin-right: 8px;
+         }
+            .btn-notif:hover {
+                border-color: #adb5bd;
+            }
+
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: #dc3545;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .notif-dropdown {
+            min-width: 320px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 4px 0;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        .notif-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f3f5;
+            list-style: none;
+            cursor: pointer;
+        }
+
+            .notif-item:last-child {
+                border-bottom: none;
+            }
+
+            .notif-item:hover {
+                background-color: #f8f9fa;
+            }
+
+        .notif-unread {
+            background-color: #f0f7ff;
+            border-left: 3px solid #212529;
+        }
+
+        .notif-message {
+            display: block;
+            font-size: 0.8rem;
+            color: #212529;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .notif-time {
+            display: block;
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .notif-header {
+            position:sticky;
+            top:0;
+            background:#f8f9fa;
+            z-index:10;
+            padding:10px 16px;
+            border-bottom:1px solid #dee2e6;
+            font-size:0.8rem;
+            font-weight:600;
+        }
+
+        .notif-footer {
+            padding: 8px 16px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+
+            .notif-footer a {
+                color: #495057;
+                font-size: 0.75rem;
+                text-decoration: none;
+            }
+
+                .notif-footer a:hover {
+                    text-decoration: underline;
+                }
+        .notif-check{
+            width:16px;
+            height:16px;
+            border:1px solid #6c757d;
+            border-radius:50%;
+            display:none;
+            cursor:pointer;
+            flex-shrink:0;
+            margin-top:4px;
+        }
+
+       .notif-check.selected{
+            background:#212529;
+            position:relative;
+        }
+
+       .notif-check.selected::after{
+            content:"✔";
+            color:white;
+            font-size:10px;
+            position:absolute;
+            top:-1px;
+            left:3px;
+        }
+
+       .select-mode .notif-check{
+            display:inline-block;
+        }
+
+        /* ── Layout ── */
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* ── Welcome Card ── */
+        .welcome-card {
+            background: #00754E;
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .welcome-card h2 {
+                color: white;
+                font-size: 0.95rem;
+                font-weight: 700;
+                margin-bottom: 3px;
+            }
+
+            .welcome-card p {
+                color: #EDEDED;
+                font-size: 0.775rem;
+                margin: 0;
+            }
+
+            .welcome-card .student-id-badge {
+                background-color: white;
+                color: #00593C;
+                font-size: 0.775rem;
+                padding: 6px 14px;
+                border-radius: 20px;
+                border: 1px solid #495057;
+            }
+
+                .welcome-card .student-id-badge span {
+                    color: black;
+                    font-weight: 600;
+                }
+
+        .school-logo-img {
+            height: 45px;
+            width: auto;
+            border-radius: 2px;
+            display: block;
+        }
+
+        /* ── Summary Cards ── */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .summary-card {
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #ced4da;
+            padding: 12px 14px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            transition: box-shadow 0.2s;
+        }
+
+            .summary-card:hover {
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+
+            .summary-card .count {
+                font-size: 1.3rem;
+                font-weight: 700;
+                color: #212529;
+                line-height: 1;
+                margin-bottom: 4px;
+            }
+
+            .summary-card .label {
+                font-size: 0.7rem;
+                color: #6c757d;
+                font-weight: 500;
+            }
+
+            .summary-card.pending .count {
+                color: #856404;
+            }
+
+            .summary-card.processing .count {
+                color: #055160;
+            }
+
+            .summary-card.ready .count {
+                color: #0a3622;
+            }
+
+        /* ── Recent Notifications ── */
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .notif-card {
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+            overflow: hidden;
+        }
+
+        .notif-card-item {
+            padding: 8px 14px;
+            border-bottom: 1px solid #f1f3f5;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+            .notif-card-item:last-child {
+                border-bottom: none;
+            }
+
+            .notif-card-item.unread {
+                background-color: #f0f7ff;
+                border-left: 3px solid #212529;
+            }
+
+        .notif-dot {
+            width: 7px;
+            height: 7px;
+            background-color: #dc3545;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .notif-card-msg {
+            font-size: 0.775rem;
+            color: #212529;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .notif-card-time {
+            font-size: 0.68rem;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+
+        .notif-empty {
+            padding: 24px;
+            text-align: center;
+            color: #adb5bd;
+            font-size: 0.825rem;
+        }
+
+        .view-all-link {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.775rem;
+            background-color: #00754E;
+            color: white;
+            text-decoration: none;
+            border-top: 1px solid #dee2e6;
+            border-radius: 0 0 10px 10px;
+        }
+
+            .view-all-link:hover {
+                background: #00A36D;
+            }
+    </style>
+</head>
+<body>
+    <script src="~/Scripts/jquery-3.7.1.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.js"></script>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <img src="@Url.Content("~/Images/logo.png")" alt="School Logo" class="school-logo">
+            <a href="@Url.Action("Dashboard", "Student")" class="navbar-brand">Document Request System</a>
+            <a href="@Url.Action("StudentData", "Student")" class="navbar-brand"
+               style="margin-left:16px; font-weight:400; color:#adb5bd; font-size:0.85rem;">Requests</a>
+        </div>
+        <div style="display:flex; align-items:center;">
+            <span class="navbar-welcome">@ViewBag.FullName</span>
+            <div class="dropdown" style="display:inline-block; margin:0 8px;">
+                <button class="btn-nav btn-notif dropdown-toggle"
+                        id="notifDropdown"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        onclick="markAllAsRead()">
+                    🔔
+
+                    <span id="notifBadge" class="notif-badge"
+                          style="@(ViewBag.UnreadCount > 0 ? "" : "display:none;")">
+                        @ViewBag.UnreadCount
+                    </span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end notif-dropdown"
+                    aria-labelledby="notifDropdown"
+                    onclick="event.stopPropagation()">
+                    <li class="notif-header">
+                        <span id="notifTitle">Notifications</span>
+                        <button id="selectBtn"
+                                onclick="toggleSelectMode(event)"
+                                style="margin-left:120px;background:none;border:none;font-size:0.7rem;cursor:pointer;">
+                            Select |
+                        </button>
+                        <button id="markAllBtn"
+                                onclick="markAllAsRead(event)"
+                                style="margin-left:1px;background:none;border:none;font-size:0.7rem;cursor:pointer;">
+                            ✅
+                        </button>
+                        <button id="backBtn"
+                                onclick="exitSelectMode(event)"
+                                style="display:none;margin-left:1px;background:none;border:none;font-size:0.7rem;cursor:pointer;">
+                            Back
+                        </button>
+                    </li>
+                    @{
+                        var bellNotifs = ViewBag.Notifications as IEnumerable<DocumentRequestSystemMVC.Models.Notification>;
+                    }
+                    @if (bellNotifs != null && bellNotifs.Any())
+                    {
+                        foreach (var n in bellNotifs.Take(5))
+                        {
+                    <li class="notif-item @(!n.is_read ? "notif-unread" : "")"
+                        data-id="@n.notification_id"
+                        onclick="toggleItemCheck(this, event)">
+
+                        <div class="notif-check"></div>
+
+                        <div>
+                            <span class="notif-message">@n.message</span>
+                            <span class="notif-time">@n.created_at</span>
+                        </div>
+
+                    </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="notif-item">
+                            <span class="notif-message" style="color:#adb5bd;">
+                                No notifications yet.
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </div>
+            <a href="@Url.Action("Logout", "Account")" class="btn-nav btn-logout">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="container">
+
+        <!-- Welcome Card -->
+        <div class="welcome-card">
+            <div>
+                <h2>⛊ Welcome, @ViewBag.FullName!</h2>
+                <p>Here's an overview of your document requests.</p>
+            </div>
+            <div class="student-id-badge">
+                Student ID: <span>@ViewBag.StudentId</span>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        @{
+            var requests = ViewBag.AllRequests as IEnumerable<DocumentRequestSystemMVC.Models.Request>;
+            int total = requests != null ? requests.Count() : 0;
+            int pending = requests != null ? requests.Count(r => r.status == "Pending") : 0;
+            int processing = requests != null ? requests.Count(r => r.status == "Processing") : 0;
+            int ready = requests != null ? requests.Count(r => r.status == "Ready") : 0;
+        }
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="count">@total</div>
+                <div class="label">Total Requests</div>
+            </div>
+            <div class="summary-card pending">
+                <div class="count">@pending</div>
+                <div class="label">Pending</div>
+            </div>
+            <div class="summary-card processing">
+                <div class="count">@processing</div>
+                <div class="label">Processing</div>
+            </div>
+            <div class="summary-card ready">
+                <div class="count">@ready</div>
+                <div class="label">Ready for Pickup</div>
+            </div>
+        </div>
+
+        <!-- Recent Notifications -->
+        <p class="section-title">Recent Notifications</p>
+        <div class="notif-card">
+            @{
+                var dashNotifs = ViewBag.Notifications as IEnumerable<DocumentRequestSystemMVC.Models.Notification>;
+                var recentNotifs = dashNotifs != null ? dashNotifs.Take(5).ToList() : new List<DocumentRequestSystemMVC.Models.Notification>();
+            }
+            @if (recentNotifs.Any())
+            {
+                foreach (var n in recentNotifs)
+                {
+                    <div class="notif-card-item @(!n.is_read ? "unread" : "")">
+                        @if (!n.is_read)
+                        {
+                            <div class="notif-dot"></div>
+                        }
+                        <div>
+                            <div class="notif-card-msg">@n.message</div>
+                            <div class="notif-card-time">@n.created_at</div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="notif-empty">🔔 No notifications yet.</div>
+            }
+            <a href="@Url.Action("StudentData", "Student")" class="view-all-link">
+                View all requests →
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let userId = '@ViewBag.UserId';
+
+function markAllAsRead(event) {
+
+    if(event) event.stopPropagation();
+
+    $.ajax({
+        url: '@Url.Action("MarkNotificationsRead", "Student")',
+        type: 'POST',
+        data: { userId: userId },
+        success: function () {
+
+            $('#notifBadge').hide();
+
+            $('.notif-item').removeClass('notif-unread');
+
+            $('.notif-card-item').removeClass('unread');
+
+            $('.notif-dot').remove();
+        }
+    });
+        }
+        let selectMode = false;
+
+        function toggleSelectMode(event) {
+            event.stopPropagation();
+
+            const dropdown = document.querySelector('.notif-dropdown');
+            const selectBtn=document.getElementById('selectBtn');
+            const backBtn=document.getElementById('backBtn');
+            const markAllBtn=document.getElementById('markAllBtn');
+
+            selectMode=true;
+
+            dropdown.classList.add("select-mode");
+
+            selectBtn.innerText="Delete |";
+            selectBtn.onclick=deleteSelected;
+
+            backBtn.style.display="inline";
+
+            markAllBtn.style.display="none";
+
+}
+
+        function exitSelectMode(event){
+
+            event.stopPropagation();
+
+            const dropdown=document.querySelector('.notif-dropdown');
+            const selectBtn=document.getElementById('selectBtn');
+            const backBtn=document.getElementById('backBtn');
+            const markAllBtn=document.getElementById('markAllBtn');
+
+            dropdown.classList.remove("select-mode");
+
+            document.querySelectorAll(".notif-check")
+            .forEach(el=>el.classList.remove("selected"));
+
+            selectBtn.innerText="Select |";
+            selectBtn.onclick=toggleSelectMode;
+
+            backBtn.style.display="none";
+
+            markAllBtn.style.display="inline";
+
+            selectMode = false;
+        }
+
+        function toggleCheck(el,event){
+
+            event.stopPropagation();
+
+            if(!selectMode) return;
+
+            el.classList.toggle("selected");
+
+        }
+        function toggleItemCheck(item, event) {
+
+            event.stopPropagation();
+
+            if (!selectMode) return;
+
+            let check = item.querySelector(".notif-check");
+
+            check.classList.toggle("selected");
+
+        }
+
+        function deleteSelected(event){
+
+            event.stopPropagation();
+
+            let selected=document.querySelectorAll(".notif-check.selected");
+
+            if(selected.length===0) return;
+
+            selected.forEach(el=>{
+                el.closest(".notif-item").remove();
+            });
+
+            exitSelectMode(event);
+        }
+
+        function showToast(message, isSuccess) {
+            // toast element needed
+        }   
+    </script>
+</body>
+</html>

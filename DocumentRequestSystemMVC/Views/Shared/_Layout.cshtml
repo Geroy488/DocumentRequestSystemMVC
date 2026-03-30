@@ -1,0 +1,417 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+
+    <link rel="icon" href="~/favicon.ico"/>
+
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <link href="~/Content/Site.css" rel="stylesheet" />
+    <style>
+        .navbar {
+            background-color: #212529 !important;
+            padding: 12px 24px;
+        }
+
+        .navbar-brand {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .navbar-welcome {
+            color: #adb5bd;
+            font-size: 0.8rem;
+            margin-left: 16px;
+        }
+
+        .btn-nav {
+            font-size: 0.8rem;
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            margin-left: 8px;
+        }
+
+        .btn-logout {
+            background-color: transparent;
+            color: #adb5bd;
+            border: 1px solid #495057;
+        }
+
+            .btn-logout:hover {
+                color: #fff;
+                border-color: #adb5bd;
+            }
+
+        .btn-notif {
+            background-color: transparent;
+            color: #fff;
+            border: 1px solid #495057;
+            position: relative;
+        }
+
+            .btn-notif:hover {
+                border-color: #adb5bd;
+            }
+
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: #dc3545;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .notif-dropdown {
+            min-width: 320px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        .notif-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #212529;
+            background-color: #f8f9fa;
+        }
+
+        .notif-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f3f5;
+            list-style: none;
+            cursor: pointer;
+        }
+
+            .notif-item:hover {
+                background-color: #f8f9fa;
+            }
+
+        .notif-unread {
+            background-color: #f0f7ff;
+            border-left: 3px solid #212529;
+        }
+
+        .notif-message {
+            display: block;
+            font-size: 0.8rem;
+            color: #212529;
+            font-weight: 500;
+        }
+
+        .notif-time {
+            display: block;
+            font-size: 0.7rem;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .notif-footer {
+            padding: 8px 16px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+
+            .notif-footer a {
+                color: #495057;
+                font-size: 0.75rem;
+                text-decoration: none;
+            }
+
+        .sidebar {
+            background-color: #fff;
+            border-right: 1px solid #dee2e6;
+            min-height: calc(100vh - 60px);
+            padding: 20px 0;
+        }
+
+        .sidebar-link {
+            display: block;
+            padding: 10px 20px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.85rem;
+            border-left: 3px solid transparent;
+        }
+
+            .sidebar-link:hover {
+                background-color: #f8f9fa;
+                border-left-color: #212529;
+            }
+
+            .sidebar-link.active {
+                background-color: #f8f9fa;
+                border-left-color: #212529;
+                font-weight: 600;
+            }
+
+        .main-content {
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <script src="~/Scripts/jquery-3.7.1.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.js"></script>
+
+    <!-- Toast -->
+    <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 9999;">
+        <div id="toast" role="alert" aria-live="assertive" aria-atomic="true" class="toast"
+             style="min-width:260px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <div class="d-flex align-items-center p-2">
+                <div class="toast-body fw-600" style="font-size:0.825rem; padding: 4px 8px;"></div>
+                <button type="button" class="btn-close ms-auto me-2"
+                        data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    @if (Session["user_id"] != null)
+    {
+        <!-- Navbar for logged-in users -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container-fluid">
+                <div class="navbar-left d-flex align-items-center">
+                    <span class="navbar-brand">📄 Document Request System</span>
+                    <span class="navbar-welcome">Welcome, @Session["full_name"] (@Session["role"])</span>
+                </div>
+                <div>
+                    <!-- Notification Bell -->
+                    <div class="dropdown" style="display:inline-block;">
+                        <button class="btn-nav btn-notif dropdown-toggle"
+                                id="notifDropdown"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            🔔
+                            <span id="notifBadge" class="notif-badge" style="display:none;">0</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end notif-dropdown"
+                            aria-labelledby="notifDropdown">
+                            <li class="notif-header">
+                                Notifications
+                                <button onclick="markAllAsRead()" style="float:right; background:none; border:none; color:#212529; font-size:0.7rem; cursor:pointer;">
+                                    Mark all read
+                                </button>
+                            </li>
+                            <div id="notificationsList">
+                                <li class="notif-item">
+                                    <span class="notif-message" style="color:#adb5bd;">Loading...</span>
+                                </li>
+                            </div>
+                            <li class="notif-footer">
+                                <a href="#" onclick="refreshNotifications(); return false;">⟲ Refresh</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="@Url.Action("Logout", "Account")" class="btn-nav btn-logout">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sidebar and Main Content Container -->
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-2 sidebar">
+                    @{
+                        string role = Session["role"]?.ToString().ToLower();
+                        switch (role)
+                        {
+                            case "admin":
+                                <a href="@Url.Action("Dashboard", "Admin")" class="sidebar-link @(ViewContext.RouteData.Values["action"].ToString() == "Dashboard" ? "active" : "")">📊 Dashboard</a>
+                                <a href="@Url.Action("AdminData", "Admin")" class="sidebar-link @(ViewContext.RouteData.Values["action"].ToString() == "AdminData" ? "active" : "")">📋 All Requests</a>
+                                break;
+                            case "cashier":
+                                <a href="@Url.Action("Dashboard", "Cashier")" class="sidebar-link @(ViewContext.RouteData.Values["action"].ToString() == "Dashboard" ? "active" : "")">📊 Dashboard</a>
+                                <a href="@Url.Action("PendingValidations", "Cashier")" class="sidebar-link @(ViewContext.RouteData.Values["action"].ToString() == "PendingValidations" ? "active" : "")">⏳ Pending Validations</a>
+                                break;
+                            default: // student
+                                <a href="@Url.Action("Dashboard", "Student")" class="sidebar-link @(ViewContext.RouteData.Values["action"].ToString() == "Dashboard" ? "active" : "")">📊 Dashboard</a>
+                                <a href="@Url.Action("StudentData", "Student")" class="sidebar-link @(ViewContext.RouteData.Values["action"].ToString() == "StudentData" ? "active" : "")">📋 My Requests</a>
+                                break;
+                        }
+                    }
+                </div>
+
+                <!-- Main Content -->
+                <div class="col-md-10 main-content">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Simple navbar for non-logged-in users -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <span class="navbar-brand">📄 Document Request System</span>
+                <div class="ms-auto d-flex gap-2">
+                    <a href="@Url.Action("Login", "Account")" class="btn btn-sm btn-outline-light">Login</a>
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-sm btn-light">Register</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mt-4">
+            @RenderBody()
+        </div>
+    }
+
+    <script>
+        let userId = '@(Session["user_id"] ?? "")';
+        let checkInterval;
+
+        $(document).ready(function() {
+            if (userId) {
+                loadNotifications();
+                startNotificationCheck();
+            }
+
+            // When dropdown is opened
+            $('#notifDropdown').on('click', function() {
+                loadNotifications();
+            });
+        });
+
+        function startNotificationCheck() {
+            checkInterval = setInterval(function() {
+                checkNewNotifications();
+            }, 10000); // Check every 10 seconds
+        }
+
+        function stopNotificationCheck() {
+            if (checkInterval) {
+                clearInterval(checkInterval);
+            }
+        }
+
+        function checkNewNotifications() {
+            $.ajax({
+                url: '/@Session["role"]/GetUnreadNotificationCount',
+                type: 'GET',
+                success: function(response) {
+                    if (response.unreadCount > 0) {
+                        updateNotificationBadge(response.unreadCount);
+                    }
+                }
+            });
+        }
+
+        function updateNotificationBadge(count) {
+            let badge = $('#notifBadge');
+            if (count > 0) {
+                badge.text(count).show();
+            } else {
+                badge.hide();
+            }
+        }
+
+        function loadNotifications() {
+            $.ajax({
+                url: '/@Session["role"]/GetUnreadNotificationCount',
+                type: 'GET',
+                success: function(countResponse) {
+                    updateNotificationBadge(countResponse.unreadCount);
+                }
+            });
+
+            // Load notifications list based on role
+            let url = '';
+            switch('@Session["role"]') {
+                case 'student':
+                    url = '/Student/StudentData';
+                    break;
+                case 'admin':
+                    url = '/Admin/AdminData';
+                    break;
+                case 'cashier':
+                    url = '/Cashier/Dashboard';
+                    break;
+                case 'registrar':
+                    url = '/Registrar/Dashboard';
+                    break;
+            }
+
+            if (url) {
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    success: function(response) {
+                        let tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = response;
+                        let newNotifList = $(tempDiv).find('#notificationsList').html();
+
+                        if (newNotifList) {
+                            $('#notificationsList').html(newNotifList);
+                        }
+                    }
+                });
+            }
+        }
+
+        function markAllAsRead() {
+            $.ajax({
+                url: '/@Session["role"]/MarkNotificationsRead',
+                type: 'POST',
+                data: { userId: userId },
+                success: function(response) {
+                    if (response.success) {
+                        $('#notifBadge').hide();
+                        $('.notif-item').removeClass('notif-unread');
+                        loadNotifications();
+                        showToast('All notifications marked as read.', true);
+                    }
+                },
+                error: function() {
+                    showToast('Failed to mark notifications as read.', false);
+                }
+            });
+        }
+
+        function refreshNotifications() {
+            loadNotifications();
+        }
+
+        function showToast(message, isSuccess) {
+            var toast = document.getElementById('toast');
+            toast.classList.remove('bg-success', 'bg-danger', 'bg-dark', 'text-white', 'text-dark');
+            if (isSuccess) {
+                toast.style.backgroundColor = '#f8f9fa';
+                toast.style.border = '1px solid #dee2e6';
+                toast.style.color = '#212529';
+            } else {
+                toast.style.backgroundColor = '#fff5f5';
+                toast.style.border = '1px solid #f5c2c7';
+                toast.style.color = '#842029';
+            }
+            toast.querySelector('.toast-body').textContent = message;
+            var t = new bootstrap.Toast(toast, { delay: 3000 });
+            t.show();
+        }
+
+        $(window).on('beforeunload', function() {
+            stopNotificationCheck();
+        });
+    </script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>
